@@ -78,7 +78,7 @@ public class KafkaMessagingProducer extends MessagingProducer {
                     if (ex != null)
                         ex.printStackTrace();
                     else
-                        System.out.printf("Produced event to topic %s: key = %-10s value = %s%n", topic, key, value);
+                        System.out.printf("Produced event to topic %s: key = %-10s value = %d\n", topic, key, value);
                 }).get(5000, TimeUnit.MILLISECONDS);
 
                 if (! continuousMode) {

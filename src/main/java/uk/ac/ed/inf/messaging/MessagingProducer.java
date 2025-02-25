@@ -46,13 +46,9 @@ public abstract class MessagingProducer {
         Properties props = loadConfig(configFile);
         MessagingProducer producer = null;
 
-        if (props.getProperty(SendOperationChannelProvider).equals("rabbitmq")) {
-            producer = new RabbitMqMessagingProducer(props);
-        } else {
-            producer = new KafkaMessagingProducer(props);
-        }
+        return props.getProperty(SendOperationChannelProvider).equals("rabbitmq") ?
+                new RabbitMqMessagingProducer(props) : new KafkaMessagingProducer(props);
 
-        return producer;
     }
 
     /**
@@ -117,10 +113,9 @@ public abstract class MessagingProducer {
         return symbols[new Random().nextInt(symbols.length)];
     }
 
-    private static int valueCounter = 1;
 
     protected String getNextValue() {
-        return String.valueOf(valueCounter++);
+        return String.valueOf(new Random().nextDouble() * 1511);
     }
 
     /**
