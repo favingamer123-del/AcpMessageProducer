@@ -24,8 +24,8 @@ send.operation.continuous=true
 
 # send.operation.channel.provider=rabbitmq
 
-# rabbitmq.host=127.0.0.1
-# rabbitmq.port=5672
-# rabbitmq.queues.inbound=stock_values
-# rabbitmq.queues.outbound=processed_stock_values
-# rabbitmq.exchange=stock_exchange
+rabbitmq.host=127.0.0.1
+rabbitmq.port=5672
+rabbitmq.queues.inbound=stock_values
+rabbitmq.queues.outbound=processed_stock_values
+rabbitmq.exchange=stock_exchange
