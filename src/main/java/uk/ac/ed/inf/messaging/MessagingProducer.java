@@ -44,9 +44,7 @@ public abstract class MessagingProducer {
      */
     public static MessagingProducer getMessagingProducer(String configFile) throws IOException {
         Properties props = loadConfig(configFile);
-        MessagingProducer producer = null;
-
-        return props.getProperty(SendOperationChannelProvider).equals("rabbitmq") ?
+        return props.getProperty(SendOperationChannelProvider, "kafka").equals("rabbitmq") ?
                 new RabbitMqMessagingProducer(props) : new KafkaMessagingProducer(props);
 
     }

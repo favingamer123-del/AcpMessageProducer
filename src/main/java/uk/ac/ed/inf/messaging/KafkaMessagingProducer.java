@@ -1,6 +1,6 @@
 package uk.ac.ed.inf.messaging;
 
-import com.rabbitmq.client.ConnectionFactory;
+// import com.rabbitmq.client.ConnectionFactory;
 import org.apache.kafka.clients.producer.KafkaProducer;
 import org.apache.kafka.clients.producer.ProducerRecord;
 
@@ -41,8 +41,7 @@ public class KafkaMessagingProducer extends MessagingProducer {
      */
     @Override
     public void init() {
-        producer = new KafkaProducer<String, String>(props);
-        topic = props.getProperty(KafkaTopicConfig);
+
     }
 
     /**
@@ -70,17 +69,43 @@ public class KafkaMessagingProducer extends MessagingProducer {
     @Override
     public void run() {
         try {
+            Properties kafkaProps = new Properties();
+            kafkaProps.put("bootstrap.servers", "pkc-l6wr6.europe-west2.gcp.confluent.cloud:9092");
+            kafkaProps.put("security.protocol", "SASL_SSL");
+            kafkaProps.put("key.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+            kafkaProps.put("value.serializer", "org.apache.kafka.common.serialization.StringSerializer");
+            kafkaProps.put("sasl.jaas.config", "org.apache.kafka.common.security.plain.PlainLoginModule required username='XFS7YTSP5BK7P5W5' password='AV5Lh69yVph+dZvEaa1GNbooj2YSEwDLtgVNVzpB7A1XIC/lUO5NtVCX/EMldWal';");
+            kafkaProps.put("sasl.mechanism", "PLAIN");
+
+
+            producer = new KafkaProducer<String, String>(kafkaProps);
+            // topic = props.getProperty(KafkaTopicConfig);
+            topic = "stockvalues";
+
             while (true) {
                 final String key = getNextSymbol();
                 final String value = getNextValue();
 
+                /*
                 producer.send(new ProducerRecord<>(topic, key, value), (recordMetadata, ex) -> {
                     if (ex != null)
                         ex.printStackTrace();
                     else
-                        System.out.printf("Produced event to topic %s: key = %-10s value = %d\n", topic, key, value);
-                }).get(5000, TimeUnit.MILLISECONDS);
+                        System.out.printf("Produced event to topic %s: key = %-10s value = %s\n", topic, key, value);
+                }).get(1000, TimeUnit.MILLISECONDS);
+*/
 
+                try {
+                    producer.send(new ProducerRecord<>(topic, key, value)).get();
+                } catch (ExecutionException e) {
+                    if (e.getCause() instanceof TimeoutException) {
+                        System.out.println("Topic not present in metadata after 60000 ms");
+                    }
+                } catch (InterruptedException e) {
+                    Thread.currentThread().interrupt();
+                }
+
+                System.out.println("1 record sent to Kafka");
                 if (! continuousMode) {
                     break;
                 }
@@ -89,12 +114,19 @@ public class KafkaMessagingProducer extends MessagingProducer {
             }
 
             System.out.println("1 record sent to Kafka");
-        } catch (ExecutionException e) {
+        }
+        /*
+        catch (ExecutionException e) {
             System.err.println("execution exc: " + e);
             throw new RuntimeException(e);
-        } catch (TimeoutException e) {
+        }
+
+
+         catch (TimeoutException e) {
             System.err.println("timeout exc: " + e);
-        } catch (InterruptedException e) {
+        }
+        */
+         catch (InterruptedException e) {
             throw new RuntimeException(e);
         }
 
