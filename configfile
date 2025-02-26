@@ -11,7 +11,7 @@ sasl.mechanism=PLAIN
 # group.id=ACP_Group
 
 # Best practice for Kafka producer to prevent data loss
-# acks=all
+acks=all
 key.serializer=org.apache.kafka.common.serialization.StringSerializer
 value.serializer=org.apache.kafka.common.serialization.StringSerializer
 key.deserializer=org.apache.kafka.common.serialization.StringDeserializer
